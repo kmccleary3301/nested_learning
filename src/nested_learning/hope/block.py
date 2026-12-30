@@ -219,6 +219,9 @@ class HOPEAttentionBlock(nn.Module):
                 if teach_signal is not None:
                     self._update_cms(cms_inputs, cms_outputs, teach_signal, surprise_value)
             self.level_manager.tick()
+            if return_attention_cache:
+                assert next_attn_cache is not None
+                return cms_out, next_attn_cache
             return cms_out
         if teach_signal is not None and self.config.cms_online_updates:
             cms_out = self._cms_forward_online_fast(
@@ -818,6 +821,8 @@ class HOPESelfModBlock(nn.Module):
                 if teach_signal is not None:
                     self._update_cms(cms_inputs, cms_outputs, teach_signal, surprise_value)
             self.level_manager.tick()
+            if return_attention_cache:
+                return cms_out, None
             return cms_out
 
         if fast_state.selfmod_state is None:
@@ -1374,6 +1379,9 @@ class HOPEBlock(nn.Module):
                     self._update_titan(attn_out, mem_out, teach_signal, surprise_value)
                     self._update_cms(cms_inputs, cms_outputs, teach_signal, surprise_value)
             self.level_manager.tick()
+            if return_attention_cache:
+                assert next_attn_cache is not None
+                return cms_out, next_attn_cache
             return cms_out
 
         if fast_state.titan_params is None:
